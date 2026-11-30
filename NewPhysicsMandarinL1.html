@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>物理第1天：质点和参考系</title>
+<style>
+:root{--ink:#1f2a44;--blue:#2f6bff;--green:#12915a;--red:#d63d4a;--yellow:#ffd84d;--bg:#eef4ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;background:#fff;padding:8px 12px;box-shadow:0 2px 8px #0001;z-index:5}
+.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;max-width:760px;margin:auto}
+.bar{height:10px;background:#dde5f5;border-radius:9px;max-width:760px;margin:8px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+main{max-width:760px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #2f6bff18}
+h1,h2,h3{line-height:1.35;margin:.2em 0 .5em}
+button{font:inherit;color:var(--ink);cursor:pointer;border:2px solid #c9d6f5;background:#fff;border-radius:12px;padding:7px 14px}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+button.on{background:var(--yellow);border-color:#e0b400}
+.top button{font-size:14px;padding:2px 9px}
+.help{display:none;color:#5b6785;font-size:15px;line-height:1.5}
+body.id .help.id,body.en .help.en{display:block}
+.say{font-size:15px;padding:1px 9px;margin-left:6px}
+.key{background:linear-gradient(transparent 55%,var(--yellow) 55%);font-weight:700}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.word{text-align:center;line-height:1.4}
+.word .pic{font-size:40px}.word small{display:block;color:#5b6785}
+svg{width:100%;height:auto;background:#f3f8ff;border-radius:14px;display:block}
+svg text{font-size:18px;fill:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;justify-content:center}
+.opts button{display:block;width:100%;text-align:left;margin:8px 0}
+.opts button.right{background:#d9f6e8;border-color:var(--green)}
+.opts button.wrong{background:#ffe3e6;border-color:var(--red)}
+.opts button:disabled{cursor:default;color:var(--ink)}
+.fb{display:none;border-radius:12px;padding:10px 14px;background:#fff7d1}
+.fb.show{display:block}
+.nav{display:flex;justify-content:space-between;gap:10px;padding-bottom:30px}
+.big{font-size:54px;text-align:center;line-height:1.3}
+</style>
+</head>
+<body class="id">
+<header>
+ <div class="top">
+  <b id="where"></b>
+  <span>帮助语言：<button data-lang="id" class="on">Indonesia</button> <button data-lang="en">English</button> <button data-lang="zh">只看中文</button></span>
+ </div>
+ <div class="bar"><i id="bar"></i></div>
+</header>
+<main>
+ <div id="page"></div>
+ <div class="nav"><button id="prev">⬅ 上一关</button><button id="next" class="main">下一关 ➡</button></div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+/* 三语句子：中文 + 印尼语 + 英语 */
+const T=(zh,id,en)=>`<div><span class="zh">${zh}</span><button class="say" aria-label="朗读">🔊</button><div class="help id" lang="id">${id}</div><div class="help en" lang="en">${en}</div></div>`;
+const card=h=>`<section class="card">${h}</section>`;
+const W=(pic,zh,py,id,en)=>`<div class="card word"><div class="pic">${pic}</div><b>${zh}</b><small>${py}</small><span class="help id">${id}</span><span class="help en">${en}</span><button class="say" data-t="${zh}">🔊</button></div>`;
+
+/* 题目：q=中文, id/en=提示, o=选项, a=正确答案序号, why=解释 */
+const Q=(pic,q,id,en,o,a,why,wid,wen)=>({pic,q,id,en,o,a,why,wid,wen});
+const check={
+ motion:[Q("🚲","哪一个是机械运动？","Mana yang termasuk gerak mekanik?","Which one is mechanical motion?",["自行车从家到学校","书一直放在桌子上（看桌子）"],0,"自行车的位置变了。","Posisi sepeda berubah.","The bike's position changes.")],
+ point:[Q("⚫","质点有什么？","Apa yang dimiliki titik massa?","What does a point mass have?",["有大小，没有质量","有质量，没有大小","没有质量，也没有大小"],1,"记住：质点 = 有质量的点。","Titik massa = titik yang punya massa.","A point mass is a point with mass.")],
+ game:[
+  Q("🚄🛤️🏙️","火车从北京开到上海（很远）。研究它用多长时间。火车能看成质点吗？","Kereta menempuh jarak jauh. Kita hitung waktunya.","A train travels very far. We study the travel time.",["✅ 能","❌ 不能"],0,"路很长，火车的长度很小，可以不管。","Panjang kereta sangat kecil dibanding jarak.","The train's length is tiny compared with the distance."),
+  Q("🚄🌉","火车过一座桥。研究过桥用多长时间。火车能看成质点吗？","Kereta melewati jembatan. Kita hitung waktu menyeberang.","A train crosses a bridge. We study the crossing time.",["✅ 能","❌ 不能"],1,"火车的长度影响过桥时间。","Panjang kereta memengaruhi waktunya.","The train's length affects the time."),
+  Q("🌍☀️","研究地球绕太阳公转。地球能看成质点吗？","Bumi mengelilingi Matahari.","Earth orbits the Sun.",["✅ 能","❌ 不能"],0,"地球和太阳距离很远，地球的大小可以不管。","Jaraknya sangat jauh, ukuran Bumi bisa diabaikan.","The distance is huge, so Earth's size can be ignored."),
+  Q("🌍🔄","研究地球自转（自己转）。地球能看成质点吗？","Bumi berputar pada porosnya.","Earth spins on its axis.",["✅ 能","❌ 不能"],1,"一个点看不出“自己转”。","Sebuah titik tidak bisa terlihat berputar.","You cannot see a single point spin."),
+  Q("🤸","研究跳水运动员在空中的动作。运动员能看成质点吗？","Kita mengamati gaya loncat indah.","We study a diver's moves in the air.",["✅ 能","❌ 不能"],1,"要看手、脚和身体的形状。","Bentuk tubuh penting.","Body shape matters."),
+  Q("🏃🗺️","研究马拉松运动员跑过的路线。运动员能看成质点吗？","Kita mengamati rute pelari maraton.","We study a marathon runner's route.",["✅ 能","❌ 不能"],0,"只看路线，身体大小可以不管。","Hanya rutenya yang penting.","Only the route matters.")],
+ ref:[Q("🚌🌳","你坐在开动的汽车里。用汽车作参考系，路边的树怎么样？","Dengan mobil sebagai acuan, bagaimana pohonnya?","Using the car as reference, what do the trees do?",["静止","运动"],1,"树和汽车之间的位置在变。","Posisi pohon terhadap mobil berubah.","The tree's position relative to the car changes.")]
+};
+const quiz=[
+ Q("⚫","关于质点，哪句话对？","Pernyataan mana yang benar tentang titik massa?","Which statement about a point mass is true?",["质点是理想模型，世界上没有，所以没有用","只有很小的物体能看成质点","质点没有大小，也没有质量","如果大小和形状对问题没有影响（或影响很小），物体可以看成质点"],3,"看“影响”，不是看物体大不大。","Lihat pengaruhnya, bukan besar kecilnya.","What matters is the effect, not the size."),
+ Q("📍","哪种情况可以看成质点？","Kapan bisa dianggap titik massa?","When can we treat it as a point mass?",["研究地球自转","研究蹦床运动员在空中翻身","测量 1500 米比赛的时间","看百米运动员起跑的动作"],2,"测时间时，身体的动作可以不管。","Saat mengukur waktu, gerak tubuh bisa diabaikan.","For timing, body movements can be ignored."),
+ Q("🧭","哪句话是错的？","Pernyataan mana yang SALAH?","Which statement is WRONG?",["说运动或静止，都要有参考系","参考系是我们假设不动的物体","换一个参考系，运动情况一定不同","研究船上的人怎么走，用船作参考系比较方便"],2,"“一定”错了。换参考系，结果可能一样，也可能不同。","Kata “pasti” salah: hasilnya bisa sama atau berbeda.","“Definitely” is wrong: results may be the same or different."),
+ Q("🌙☁️","晚上看天空，我们觉得月亮在云中间移动。参考系是什么？","Bulan tampak bergerak di antara awan. Apa acuannya?","The moon seems to move among the clouds. What is the reference?",["太阳","月亮","地面","云"],3,"说月亮在动，是和云比。","Bulan bergerak dibandingkan awan.","The moon moves compared with the clouds."),
+ Q("🌧️🚗","老师在雨中开车。哪句话对？","Guru menyetir saat hujan. Mana yang benar?","A teacher drives in the rain. Which is true?",["用汽车作参考系，雨滴静止","用地面作参考系，车里的老师静止","用老师作参考系，正在工作的雨刷静止","用汽车作参考系，路边的树在运动"],3,"树和汽车的位置在变。","Posisi pohon terhadap mobil berubah.","The tree's position relative to the car changes."),
+ Q("⛵⛰️","说“小船已经过了很多座山”。参考系是什么？","“Perahu sudah melewati banyak gunung.” Acuannya?","“The boat has passed many mountains.” Reference?",["小船","山","船上的人"],1,"船在动，是和山比。","Perahu bergerak dibandingkan gunung.","The boat moves compared with the mountains."),
+ Q("🚁 A　🚁 B","直升机 A 和 B 一起飞，速度和方向都一样。哪句话对？","Helikopter A dan B terbang bersama dengan kecepatan sama.","Helicopters A and B fly together at the same velocity.",["用 A 作参考系，B 在运动","用 B 作参考系，A 在运动","用 A 作参考系，地面上坐着的观众在运动","用 B 作参考系，队伍里其他直升机都在运动"],2,"A 和 B 相对静止。观众和 A 的位置在变。","A dan B diam relatif satu sama lain; penonton bergerak relatif terhadap A.","A and B are at rest relative to each other; the audience moves relative to A."),
+ Q("🚗🚗🚗","东西方向的直路上有三辆车。小李看见：小张的车向东，小王的车向西。小王看见：路边的树向西。哪句对？","Li melihat mobil Zhang ke timur, mobil Wang ke barat. Wang melihat pohon bergerak ke barat.","Li sees Zhang go east and Wang go west. Wang sees the trees go west.",["三辆车都向西开","三辆车都向东开","小张向东，小王向西","小李一定静止"],1,"树向西 → 小王向东。小王在小李眼里向后（西）→ 小李向东，更快。小张在小李眼里向东 → 小张向东，最快。","Wang ke timur; Li ke timur lebih cepat; Zhang ke timur paling cepat.","Wang goes east; Li goes east faster; Zhang goes east fastest.")
+];
+
+let ans={};
+try{ans=JSON.parse(localStorage.getItem('wuli1')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('wuli1',JSON.stringify(ans))}catch(e){}};
+
+function qHTML(key,q,i){
+ return card(`<div class="big">${q.pic}</div>${T((i+1)+'. '+q.q,q.id,q.en)}
+ <div class="opts" data-key="${key}" data-i="${i}">${q.o.map((o,n)=>`<button data-n="${n}">${'ABCD'[n]}. ${o}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`);
+}
+const list=k=>k==='quiz'?quiz:check[k];
+const qs=k=>list(k).map((q,i)=>qHTML(k,q,i)).join('');
+
+const pages=[
+{n:"生词卡",h:()=>card(`<h1>第 1 天：质点和参考系 🚀</h1>${T("先认识这些词。点 🔊 听一听。","Kenali kata-kata ini dulu. Tekan 🔊 untuk mendengar.","Learn these words first. Tap 🔊 to listen.")}`)+`<div class="words">
+${W("📦","物体","wù tǐ","benda","object")}${W("📍","位置","wèi zhì","posisi","position")}${W("⏱️","时间","shí jiān","waktu","time")}${W("🏃","运动","yùn dòng","bergerak","motion")}
+${W("🛑","静止","jìng zhǐ","diam","at rest")}${W("⚖️","质量","zhì liàng","massa","mass")}${W("⚫","质点","zhì diǎn","titik massa","point mass")}${W("🧭","参考系","cān kǎo xì","kerangka acuan","reference frame")}
+${W("📏","大小","dà xiǎo","ukuran","size")}${W("🔷","形状","xíng zhuàng","bentuk","shape")}${W("🙈","忽略","hū lüè","abaikan","ignore")}${W("➡️","方向","fāng xiàng","arah","direction")}</div>`},
+
+{n:"什么是运动",h:()=>card(`<h2>① 机械运动</h2>${T('物体的<span class="key">位置</span>随时间<span class="key">改变</span>，叫机械运动。',"Gerak mekanik: posisi benda berubah seiring waktu.","Mechanical motion: an object's position changes over time.")}
+<svg viewBox="0 0 600 170" role="img" aria-label="拖动时间，小车的位置改变"><line x1="20" y1="125" x2="580" y2="125" stroke="#667" stroke-width="4"/><text x="30" y="155">🏠 家</text><text x="510" y="155">🏫 学校</text><text id="car" x="30" y="115" style="font-size:48px">🚲</text><text id="clock" x="260" y="35">时间：0 秒</text></svg>
+<p>👇 拖动时间</p><input id="time" type="range" min="0" max="10" value="0" style="width:100%" aria-label="时间">
+${T("时间变了，位置也变了 → 车在运动。","Waktu berubah, posisi berubah → sepeda bergerak.","Time changes, position changes → the bike is moving.")}`)+qs('motion')},
+
+{n:"什么是质点",h:()=>card(`<h2>② 质点</h2>${T("真的物体有大小、有形状，研究起来很复杂。","Benda nyata punya ukuran dan bentuk, jadi rumit.","Real objects have size and shape, which is complicated.")}
+${T('有时，我们用一个<span class="key">有质量的点</span>代替物体。这个点叫<span class="key">质点</span>。',"Kadang benda diganti dengan satu titik bermassa: titik massa.","Sometimes we replace an object with a point that has mass: a point mass.")}
+<div class="big" id="morph">🚗</div><div class="row"><button class="main" id="morphBtn">✨ 变成质点</button></div></section>
+<section class="card"><h3>三个要记住</h3>
+${T("⚖️ 质点有质量，没有大小。它和数学的点不一样。","Punya massa, tanpa ukuran. Berbeda dari titik matematika.","It has mass but no size. It differs from a geometric point.")}
+${T("💭 质点是理想模型。真实世界里没有。","Ini model ideal, tidak ada di dunia nyata.","It is an ideal model; it does not exist in reality.")}
+${T("❓ 能不能当质点，不看物体大不大、动得快不快。","Tidak ditentukan oleh besar atau cepatnya benda.","It does not depend on how big or fast the object is.")}`)+qs('point')},
+
+{n:"能当质点吗",h:()=>card(`<h2>③ 两步判断 🕵️</h2><div class="big">🎯 ➡️ 📏❓</div>
+${T("第一步：我们要研究什么？","Langkah 1: Apa yang mau kita pelajari?","Step 1: What are we studying?")}
+${T('第二步：大小和形状<span class="key">有影响吗</span>？',"Langkah 2: Apakah ukuran dan bentuk berpengaruh?","Step 2: Do size and shape matter?")}
+<h3>没有影响（很小）→ ✅ 能<br>有影响 → ❌ 不能</h3>
+${T("还有一种：物体每个点的运动都一样（比如直直地平移），也可以看成质点。","Jika semua bagian bergerak sama persis (translasi), boleh dianggap titik massa.","If every part moves the same way (pure translation), it can also be a point mass.")}`)+qs('game')},
+
+{n:"参考系",h:()=>card(`<h2>④ 参考系</h2>${T('说一个物体动不动，要先选一个物体做<span class="key">标准</span>。我们假设它不动。它叫<span class="key">参考系</span>。',"Untuk menyebut benda bergerak atau diam, pilih benda acuan yang dianggap diam.","To say whether something moves, pick a reference object that we treat as still.")}
+<svg viewBox="0 0 600 200" role="img" aria-label="换参考系看汽车和树"><line x1="0" y1="165" x2="600" y2="165" stroke="#667" stroke-width="4"/><g id="tree"><text x="430" y="155" style="font-size:70px">🌳</text></g><g id="bus"><text x="90" y="155" style="font-size:70px">🚌</text><text x="112" y="75">🧒 我</text></g></svg>
+<div class="row"><button class="on" data-view="ground">👀 参考系：地面</button><button data-view="bus">👀 参考系：汽车</button></div>
+<h3 id="viewText" style="text-align:center"></h3>
+${T("同一件事，参考系不同，看到的运动可能不同。","Acuan berbeda, gerak yang terlihat bisa berbeda.","With a different reference, the motion may look different.")}`)+card(`<h3>怎么判断？</h3><div class="big">🧭 → 📍 → 🔁❓</div>
+${T("1. 找参考系。2. 看研究对象。3. 它们之间的位置变了吗？变了=运动；没变=静止。","1. Cari acuan. 2. Lihat bendanya. 3. Posisi relatif berubah = bergerak; tetap = diam.","1. Find the reference. 2. Look at the object. 3. Relative position changes = moving; unchanged = at rest.")}
+${T("参考系可以任意选。研究地面上的运动，常常选地面。","Acuan boleh dipilih bebas. Biasanya dipilih tanah.","Any reference may be chosen. We often use the ground.")}
+${T("比较两个物体的运动时，要用同一个参考系。","Saat membandingkan, gunakan acuan yang sama.","When comparing, use the same reference.")}`)+qs('ref')},
+
+{n:"闯关测验",h:()=>card(`<h2>🏆 闯关测验（8 题）</h2>${T("每题只能选一次。想好再点！","Setiap soal hanya sekali jawab.","One try per question.")}`)+qs('quiz')},
+
+{n:"我的成绩",h:()=>{
+ const keys=['motion','point','game','ref','quiz'];let ok=0,done=0,all=0;
+ keys.forEach(k=>list(k).forEach((q,i)=>{all++;const v=ans[k+i];if(v!==undefined){done++;if(v===q.a)ok++}}));
+ const p=Math.round(ok/all*100);
+ return card(`<div class="big">${p>=85?'🏆':p>=60?'🌟':'💪'}</div><h2 style="text-align:center">${ok} / ${all} 题正确（${p} 分）</h2><p style="text-align:center">已回答 ${done} 题，还有 ${all-done} 题没做。</p>
+ ${T(p>=85?"太棒了！":p>=60?"很好！再练练错题。":"没关系，再看一次动画，再试一次。",p>=85?"Hebat sekali!":p>=60?"Bagus! Ulangi soal yang salah.":"Tidak apa-apa, coba lagi.",p>=85?"Excellent!":p>=60?"Good! Retry the wrong ones.":"That's okay, try again.")}
+ <div class="row"><button class="main" id="retry">🔁 重做错题</button><button id="reset">全部重新开始</button></div>`)+card(`<h3>今天学了什么</h3><p>🏃 运动：位置随时间改变<br>⚫ 质点：有质量的点<br>✅ 大小、形状可以忽略 → 能当质点<br>🧭 参考系：假设不动的标准物体</p>`)}}
+];
+
+let cur=0,anim,view='ground';
+function mark(box){
+ const k=box.dataset.key,i=+box.dataset.i,q=list(k)[i],v=ans[k+i];
+ if(v===undefined)return;
+ [...box.children].forEach((b,n)=>{b.disabled=true;if(n===q.a){b.classList.add('right');b.append(' ✔')}else if(n===v){b.classList.add('wrong');b.append(' ✘')}});
+ const f=box.nextElementSibling;f.classList.add('show');
+ f.innerHTML=T((v===q.a?'🎉 对了！':'🤔 不对。')+q.why,q.wid,q.wen);
+}
+function show(n){
+ cur=n;cancelAnimationFrame(anim);if(window.speechSynthesis)speechSynthesis.cancel();
+ $('#page').innerHTML=pages[n].h();
+ $('#where').textContent=`第 ${n+1}/${pages.length} 关 · ${pages[n].n}`;
+ $('#bar').style.width=(n+1)/pages.length*100+'%';
+ $('#prev').style.visibility=n?'visible':'hidden';
+ $('#next').style.visibility=n<pages.length-1?'visible':'hidden';
+ document.querySelectorAll('.opts').forEach(mark);
+ if($('#bus')){view='ground';runBus()}
+ scrollTo(0,0);
+}
+function runBus(){
+ const text=()=>$('#viewText').textContent=view==='ground'?'地面和树静止，汽车和我在运动 ➡️':'汽车和我静止，树和地面向后运动 ⬅️';
+ text();
+ const step=t=>{const d=(t/12)%260;
+  $('#bus').setAttribute('transform',`translate(${view==='ground'?d:100},0)`);
+  $('#tree').setAttribute('transform',`translate(${view==='ground'?0:100-d},0)`);
+  text();anim=requestAnimationFrame(step)};
+ anim=requestAnimationFrame(step);
+}
+function speak(t){
+ if(!window.speechSynthesis){alert('这个浏览器不能朗读');return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.8;speechSynthesis.speak(u);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.lang){document.body.className=b.dataset.lang;document.querySelectorAll('[data-lang]').forEach(x=>x.classList.toggle('on',x===b))}
+ else if(b.classList.contains('say'))speak(b.dataset.t||b.parentElement.querySelector('.zh').textContent);
+ else if(b.parentElement.classList.contains('opts')){const box=b.parentElement;ans[box.dataset.key+box.dataset.i]=+b.dataset.n;save();mark(box)}
+ else if(b.dataset.view){view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b))}
+ else if(b.id==='morphBtn'){const dot=$('#morph').textContent==='⚫';$('#morph').textContent=dot?'🚗':'⚫';b.textContent=dot?'✨ 变成质点':'↩ 变回汽车'}
+ else if(b.id==='prev')show(cur-1);
+ else if(b.id==='next')show(cur+1);
+ else if(b.id==='retry'){['motion','point','game','ref','quiz'].forEach(k=>list(k).forEach((q,i)=>{if(ans[k+i]!==q.a)delete ans[k+i]}));save();show(1)}
+ else if(b.id==='reset'){ans={};save();show(0)}
+});
+document.addEventListener('input',e=>{if(e.target.id==='time'){const v=+e.target.value;$('#car').setAttribute('x',30+v*50);$('#clock').textContent=`时间：${v} 秒`}});
+show(0);
+</script>
+</body>
+</html>
