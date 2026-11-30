@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中物理预备课 | 第1天：质点与参考系</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #06b6d4;
+            --correct: #10b981;
+            --wrong: #ef4444;
+            --border: #334155;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        /* Hover Tooltip styling for Pinyin and Translation */
+        .hz {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            border-bottom: 1px dotted var(--accent);
+            padding: 0 1px;
+            color: #f1f5f9;
+            transition: color 0.2s, border-color 0.2s;
+        }
+
+        .hz:hover {
+            color: var(--accent);
+            border-bottom-color: #38bdf8;
+        }
+
+        .hz .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            width: max-content;
+            max-width: 220px;
+            background-color: #0284c7;
+            color: #ffffff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 6px 10px;
+            position: absolute;
+            z-index: 50;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%) translateY(4px);
+            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            pointer-events: none;
+        }
+
+        .hz .tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #0284c7 transparent transparent transparent;
+        }
+
+        .hz:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .py {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #fef08a;
+            letter-spacing: 0.5px;
+        }
+
+        .en-sub {
+            display: block;
+            font-size: 0.75rem;
+            color: #e0f2fe;
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+
+        /* Option buttons feedback */
+        .option-btn {
+            background-color: #0f172a;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #334155;
+            border-color: var(--accent);
+        }
+
+        .option-btn.correct {
+            background-color: rgba(16, 185, 129, 0.18) !important;
+            border-color: var(--correct) !important;
+            color: #6ee7b7 !important;
+        }
+
+        .option-btn.wrong {
+            background-color: rgba(239, 68, 68, 0.18) !important;
+            border-color: var(--wrong) !important;
+            color: #fca5a5 !important;
+        }
+
+        .trans-text {
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-10 min-h-screen">
+
+<div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <header class="text-center p-6 sm:p-10 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 rounded-2xl mb-8 border border-slate-800 shadow-2xl relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="inline-block bg-cyan-500/20 text-cyan-300 font-bold px-4 py-1 rounded-full text-xs sm:text-sm mb-3 border border-cyan-500/30">
+            预备新高一 · 物理 (Preparatory High School Physics)
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-white mb-3 tracking-wide">
+            <span class="hz">第1天<span class="tooltip"><span class="py">dì 1 tiān</span><span class="en-sub">Day 1</span></span></span>：
+            <span class="hz">质点<span class="tooltip"><span class="py">zhì diǎn</span><span class="en-sub">Mass Point</span></span></span> 与 
+            <span class="hz">参考系<span class="tooltip"><span class="py">cān kǎo xì</span><span class="en-sub">Frame of Reference</span></span></span>
+        </h1>
+        <p class="text-slate-400 text-xs sm:text-base max-w-xl mx-auto">
+            💡 鼠标悬停在带有虚线的汉字上可查看拼音和英文释义！(Hover over underlined characters for Pinyin & English)
+        </p>
+    </header>
+
+    <!-- Score & Progress Bar -->
+    <div class="sticky top-4 z-40 bg-slate-900/90 backdrop-blur-md border border-cyan-500/40 p-4 rounded-2xl shadow-xl mb-8 flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <span class="text-cyan-400 font-bold text-sm sm:text-base">🎯 答题进度 (Progress)</span>
+            <span class="text-slate-300 font-semibold text-xs sm:text-sm bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
+                <span id="completed-count">0</span> / <span id="total-count">5</span>
+            </span>
+        </div>
+        <div class="w-full sm:w-1/2 bg-slate-800 h-3 rounded-full overflow-hidden border border-slate-700">
+            <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full w-0 transition-all duration-500"></div>
+        </div>
+    </div>
+
+    <!-- Core Concepts Section -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 mb-8 shadow-lg">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-4 mb-6">
+            <h2 class="text-xl sm:text-2xl font-bold text-cyan-400 flex items-center gap-2">
+                📖 第一步：学新知 (Core Concepts)
+            </h2>
+            <button onclick="toggleGlobalTrans()" class="bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 border border-indigo-500/50 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">
+                🌐 切换全文英文 (Toggle All English)
+            </button>
+        </div>
+
+        <!-- Concept 1 -->
+        <div class="bg-slate-800/50 border-l-4 border-indigo-500 p-4 sm:p-5 rounded-r-xl mb-6">
+            <h3 class="text-lg font-bold text-white mb-2">
+                1. <span class="hz">质点<span class="tooltip"><span class="py">zhì diǎn</span><span class="en-sub">Mass Point / Particle</span></span></span> (Mass Point)
+            </h3>
+            <p class="text-slate-200 text-sm sm:text-base">
+                <strong>定义：</strong>用来代替物体的有质量的点。它是一个<span class="hz">理想化模型<span class="tooltip"><span class="py">lǐ xiǎng huà mó xíng</span><span class="en-sub">Idealized Model</span></span></span>。
+            </p>
+            <p class="trans-text text-slate-400 text-xs sm:text-sm mt-1 hidden">
+                <strong>Definition:</strong> A point with mass used to represent an object. It is an idealized model in physics.
+            </p>
+            <p class="text-slate-200 text-sm sm:text-base mt-2">
+                <strong>可看作质点的条件：</strong>当物体的<strong>大小和形状</strong>对所研究问题的影响可以忽略不计时，即可看作质点。
+            </p>
+            <p class="trans-text text-slate-400 text-xs sm:text-sm mt-1 hidden">
+                <strong>Condition:</strong> When the size and shape of an object have negligible impact on the physics problem being studied.
+            </p>
+            <div class="mt-3 bg-cyan-950/40 border border-cyan-800/40 p-3 rounded-lg text-xs sm:text-sm text-cyan-300">
+                🔑 <strong>巧记 (Memory Trick):</strong> 质点——有质无形 (Has mass, but shape is ignored)。不以大小论质点，不以运动状态论质点！
+            </div>
+        </div>
+
+        <!-- Concept 2 -->
+        <div class="bg-slate-800/50 border-l-4 border-cyan-500 p-4 sm:p-5 rounded-r-xl">
+            <h3 class="text-lg font-bold text-white mb-2">
+                2. <span class="hz">参考系<span class="tooltip"><span class="py">cān kǎo xì</span><span class="en-sub">Frame of Reference</span></span></span> (Frame of Reference)
+            </h3>
+            <p class="text-slate-200 text-sm sm:text-base">
+                <strong>定义：</strong>为了描述物体的运动而选作参考的其他物体。
+            </p>
+            <p class="trans-text text-slate-400 text-xs sm:text-sm mt-1 hidden">
+                <strong>Definition:</strong> Other objects chosen as a reference to describe the motion of an object.
+            </p>
+            <p class="text-slate-200 text-sm sm:text-base mt-2">
+                <strong>选取原则：</strong>任意选取，但以研究问题方便为原则。比较不同物体的运动时，应选择<strong>同一参考系</strong>。
+            </p>
+            <p class="trans-text text-slate-400 text-xs sm:text-sm mt-1 hidden">
+                <strong>Selection Principle:</strong> Arbitrary, but for convenience. When comparing different movements, the same frame of reference must be chosen.
+            </p>
+        </div>
+    </section>
+
+    <!-- Interactive Quizzes -->
+    <section class="space-y-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-cyan-400 border-b border-slate-800 pb-3">
+            📝 第二步：自主练习与自动批改 (Interactive Quizzes)
+        </h2>
+
+        <!-- Question 1 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-lg" id="q1">
+            <div class="flex justify-between items-start gap-2 mb-4">
+                <div class="text-base sm:text-lg font-semibold text-white">
+                    1. 【学以致用 1】下列关于<span class="hz">质点<span class="tooltip"><span class="py">zhì diǎn</span><span class="en-sub">Mass Point</span></span></span>的说法正确的是（ ）
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button onclick="toggleHint('q1-hint')" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-amber-500/30 transition">
+                        💡 提示 (Hint)
+                    </button>
+                    <button onclick="toggleTrans('q1-trans')" class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-indigo-500/30 transition">
+                        🌐 English
+                    </button>
+                </div>
+            </div>
+
+            <!-- English Translation Box -->
+            <div id="q1-trans" class="hidden bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs sm:text-sm text-slate-400 mb-4">
+                Which of the following statements about a <strong>mass point</strong> is correct?
+            </div>
+
+            <!-- Chinese Hint Box -->
+            <div id="q1-hint" class="hidden bg-amber-950/30 border border-amber-700/40 p-3 rounded-lg text-xs sm:text-sm text-amber-200 mb-4">
+                💡 <strong>提示：</strong>思考“质点”是否真的存在？庞大的物体（如地球）能否看作质点？关键在于物体的大小和形状是否影响研究结果。
+            </div>
+
+            <!-- Options Grid -->
+            <div class="grid gap-3">
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q1', 'A', false)">
+                    A. 质点是一个理想化模型，实际并不存在，所以引入这个概念没有多大意义
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">A. A mass point is an idealized model and does not exist in reality, so introducing this concept is meaningless.</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q1', 'B', false)">
+                    B. 只有体积很小的物体才能看作质点
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">B. Only very small objects can be considered as mass points.</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q1', 'C', false)">
+                    C. 质点是一个既无大小又无质量的点，相当于是数学上的点
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">C. A mass point is a point with neither size nor mass, equivalent to a point in mathematics.</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q1', 'D', true)">
+                    D. 如果物体的形状和大小对所研究的问题属于无关或次要因素，就可以把物体看作质点
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">D. If the shape and size of an object are irrelevant or secondary factors to the problem being studied, the object can be viewed as a mass point.</span>
+                </button>
+            </div>
+
+            <!-- Explanation Box -->
+            <div id="q1-exp" class="hidden mt-4 p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300">
+                <div class="font-bold text-emerald-400 mb-1">✅ 答案解析 (Explanation):</div>
+                <p>A错：质点虽为理想模型，但极大简化了力学分析，意义重大。</p>
+                <p>B错：研究地球公转时，庞大的地球也可看作质点；因此不能单独按体积大小判断。</p>
+                <p>C错：质点有质量，数学上的点没有质量。</p>
+                <p><strong>D正确：</strong>符合物理学中看作质点的根本条件。</p>
+            </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-lg" id="q2">
+            <div class="flex justify-between items-start gap-2 mb-4">
+                <div class="text-base sm:text-lg font-semibold text-white">
+                    2. 【典例 1】用高速摄影机拍摄的照片，下列说法正确的是（ ）
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button onclick="toggleHint('q2-hint')" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-amber-500/30 transition">
+                        💡 提示 (Hint)
+                    </button>
+                    <button onclick="toggleTrans('q2-trans')" class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-indigo-500/30 transition">
+                        🌐 English
+                    </button>
+                </div>
+            </div>
+
+            <div id="q2-trans" class="hidden bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs sm:text-sm text-slate-400 mb-4">
+                Which of the following statements is correct regarding high-speed camera shots?
+            </div>
+
+            <div id="q2-hint" class="hidden bg-amber-950/30 border border-amber-700/40 p-3 rounded-lg text-xs sm:text-sm text-amber-200 mb-4">
+                💡 <strong>提示：</strong>研究“具体动作”（如旋转、停树枝、跨栏）时，物体的形状和姿势能忽略吗？
+            </div>
+
+            <div class="grid gap-3">
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q2', 'A', true)">
+                    A. 研究猫沿直线从公园东侧走到西侧的速度时，猫可视为质点
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">A. When studying the speed of a cat walking along a straight line from east to west in a park, the cat can be regarded as a mass point.</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q2', 'B', false)">
+                    B. 研究水珠形状形成的原因时，旋转球可视为质点
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">B. When studying the cause of water droplet formation, the spinning ball can be regarded as a mass point.</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q2', 'C', false)">
+                    C. 研究飞舞的鸟儿能否停在树枝上时，鸟儿可视为质点
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">C. When studying whether a flying bird can perch on a branch, the bird can be regarded as a mass point.</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q2', 'D', false)">
+                    D. 研究马术运动员和马能否跨越障碍物时，马可视为质点
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">D. When studying whether an equestrian athlete and horse can cross an obstacle, the horse can be regarded as a mass point.</span>
+                </button>
+            </div>
+
+            <div id="q2-exp" class="hidden mt-4 p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300">
+                <div class="font-bold text-emerald-400 mb-1">✅ 答案解析 (Explanation):</div>
+                <p><strong>A正确：</strong>研究猫平移走过的整体速度，其形状大小对路程和速度计算无影响，可看作质点。</p>
+                <p>B/C/D错：球的旋转、鸟停树枝的动作、马跨越障碍的具体姿态中，物体的形状与大小起关键作用，不能忽略。</p>
+            </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-lg" id="q3">
+            <div class="flex justify-between items-start gap-2 mb-4">
+                <div class="text-base sm:text-lg font-semibold text-white">
+                    3. 【变式 1】以下情况能将运动员视为<span class="hz">质点<span class="tooltip"><span class="py">zhì diǎn</span><span class="en-sub">Mass Point</span></span></span>的是（ ）
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button onclick="toggleHint('q3-hint')" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-amber-500/30 transition">
+                        💡 提示 (Hint)
+                    </button>
+                    <button onclick="toggleTrans('q3-trans')" class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-indigo-500/30 transition">
+                        🌐 English
+                    </button>
+                </div>
+            </div>
+
+            <div id="q3-trans" class="hidden bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs sm:text-sm text-slate-400 mb-4">
+                In which of the following scenarios can an athlete be regarded as a <strong>mass point</strong>?
+            </div>
+
+            <div id="q3-hint" class="hidden bg-amber-950/30 border border-amber-700/40 p-3 rounded-lg text-xs sm:text-sm text-amber-200 mb-4">
+                💡 <strong>提示：</strong>长距离运动（如42公里的马拉松） vs 需要评分的具体竞技动作（如跳水、转弯技术）。
+            </div>
+
+            <div class="grid gap-3">
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q3', 'A', false)">
+                    A. 研究跳水运动员的跳水动作
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">A. Studying a diver's motion and flips in diving.</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q3', 'B', false)">
+                    B. 研究百米赛跑运动员的起跑动作
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">B. Studying a sprinter's starting posture in a 100-meter dash.</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q3', 'C', true)">
+                    C. 研究马拉松运动员的运动轨迹与成绩
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">C. Studying a marathon runner's trajectory and race time.</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q3', 'D', false)">
+                    D. 研究速滑运动员的转弯技术
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">D. Studying a speed skater's cornering technique.</span>
+                </button>
+            </div>
+
+            <div id="q3-exp" class="hidden mt-4 p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300">
+                <div class="font-bold text-emerald-400 mb-1">✅ 答案解析 (Explanation):</div>
+                <p><strong>C正确：</strong>马拉松全长约42.195公里，远大于运动员的身高大小，研究其全程轨迹与时间时，运动员完全可视为质点。</p>
+                <p>A/B/D错：跳水姿势、起跑姿势、转弯倾斜技术均依赖肢体具体形状和动作，不能看作质点。</p>
+            </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-lg" id="q4">
+            <div class="flex justify-between items-start gap-2 mb-4">
+                <div class="text-base sm:text-lg font-semibold text-white">
+                    4. 【典例 2】“卧看满天云不动，不知云与我俱东。”从物理学角度来看，下列说法正确的是（ ）
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button onclick="toggleHint('q4-hint')" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-amber-500/30 transition">
+                        💡 提示 (Hint)
+                    </button>
+                    <button onclick="toggleTrans('q4-trans')" class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-indigo-500/30 transition">
+                        🌐 English
+                    </button>
+                </div>
+            </div>
+
+            <div id="q4-trans" class="hidden bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs sm:text-sm text-slate-400 mb-4">
+                "Lying down to watch the sky, clouds seem still; unaware that both clouds and I are moving east." From a physics perspective, which statement is correct?
+            </div>
+
+            <div id="q4-hint" class="hidden bg-amber-950/30 border border-amber-700/40 p-3 rounded-lg text-xs sm:text-sm text-amber-200 mb-4">
+                💡 <strong>提示：</strong>“云不动”是相对于谁（船/诗人）？“云与我俱东”又是相对于谁（岸边/地面）？
+            </div>
+
+            <div class="grid gap-3">
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q4', 'A', false)">
+                    A. “卧看满天云不动”是以山为参考系来观察的
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">A. "Clouds seem still" is observed using the mountain as a frame of reference.</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q4', 'B', true)">
+                    B. “云不动”和“云与我俱东”说明选择的参考系不同，物体运动情况也不同
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">B. "Clouds still" and "both moving east" show that selecting different reference frames yields different descriptions of motion.</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q4', 'C', false)">
+                    C. “山不动”是因为诗人是以山为参考系来观察的
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">C. "Mountains still" is because the poet observes using the mountain as the frame of reference.</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q4', 'D', false)">
+                    D. “云不动”是诗人的一种错觉，实际上云是在运动的
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">D. "Clouds still" is an illusion of the poet; actually clouds are moving.</span>
+                </button>
+            </div>
+
+            <div id="q4-exp" class="hidden mt-4 p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300">
+                <div class="font-bold text-emerald-400 mb-1">✅ 答案解析 (Explanation):</div>
+                <p><strong>B正确：</strong>“云不动”是以船（或诗人自己）为参考系；“云与我俱东”是以两岸或地面为参考系。说明运动的描述具有相对性，取决于参考系的选择。</p>
+            </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-lg" id="q5">
+            <div class="flex justify-between items-start gap-2 mb-4">
+                <div class="text-base sm:text-lg font-semibold text-white">
+                    5. 【做练习 3】“月亮在白莲花般的云朵里穿行……”选取的<span class="hz">参考系<span class="tooltip"><span class="py">cān kǎo xì</span><span class="en-sub">Frame of Reference</span></span></span>是（ ）
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button onclick="toggleHint('q5-hint')" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-amber-500/30 transition">
+                        💡 提示 (Hint)
+                    </button>
+                    <button onclick="toggleTrans('q5-trans')" class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-indigo-500/30 transition">
+                        🌐 English
+                    </button>
+                </div>
+            </div>
+
+            <div id="q5-trans" class="hidden bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs sm:text-sm text-slate-400 mb-4">
+                "The moon moves through lotus-like clouds..." What is the selected <strong>frame of reference</strong>?
+            </div>
+
+            <div id="q5-hint" class="hidden bg-amber-950/30 border border-amber-700/40 p-3 rounded-lg text-xs sm:text-sm text-amber-200 mb-4">
+                💡 <strong>提示：</strong>“在……里穿行”表示以什么物体作为静止背景来观察月亮？
+            </div>
+
+            <div class="grid gap-3">
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q5', 'A', false)">
+                    A. 太阳
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">A. The Sun</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q5', 'B', false)">
+                    B. 月亮
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">B. The Moon</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q5', 'C', false)">
+                    C. 地面
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">C. The Ground</span>
+                </button>
+                <button class="option-btn p-3.5 sm:p-4 rounded-xl text-left text-sm sm:text-base text-slate-200" onclick="checkAnswer('q5', 'D', true)">
+                    D. 云朵
+                    <span class="block text-slate-400 text-xs mt-1 trans-text hidden">D. The Clouds</span>
+                </button>
+            </div>
+
+            <div id="q5-exp" class="hidden mt-4 p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300">
+                <div class="font-bold text-emerald-400 mb-1">✅ 答案解析 (Explanation):</div>
+                <p><strong>D正确：</strong>歌词描述月亮相对云朵在运动（穿行），因此是以云朵为参考系。</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    const answeredQuestions = new Set();
+    let globalTransActive = false;
+
+    // Check Answer logic
+    function checkAnswer(quizId, optionLabel, isCorrect) {
+        const quizCard = document.getElementById(quizId);
+        const buttons = quizCard.querySelectorAll('.option-btn');
+        const exp = document.getElementById(quizId + '-exp');
+
+        // Disable all buttons in this question
+        buttons.forEach(btn => {
+            btn.disabled = true;
+            btn.classList.add('cursor-not-allowed', 'opacity-90');
+        });
+
+        // Highlight selected button
+        event.currentTarget.classList.add(isCorrect ? 'correct' : 'wrong');
+
+        // If wrong, highlight correct option
+        if (!isCorrect) {
+            buttons.forEach(btn => {
+                if (btn.getAttribute('onclick').includes('true')) {
+                    btn.classList.add('correct');
+                }
+            });
+        }
+
+        // Show Explanation
+        exp.classList.remove('hidden');
+
+        // Update Progress Bar
+        if (!answeredQuestions.has(quizId)) {
+            answeredQuestions.add(quizId);
+            const count = answeredQuestions.size;
+            document.getElementById('completed-count').innerText = count;
+            document.getElementById('progress-bar').style.width = (count / 5 * 100) + '%';
+        }
+    }
+
+    // Toggle specific translation box
+    function toggleTrans(id) {
+        const el = document.getElementById(id);
+        el.classList.toggle('hidden');
+    }
+
+    // Toggle specific hint box
+    function toggleHint(id) {
+        const el = document.getElementById(id);
+        el.classList.toggle('hidden');
+    }
+
+    // Toggle global translations for options and core concepts
+    function toggleGlobalTrans() {
+        globalTransActive = !globalTransActive;
+        const transTexts = document.querySelectorAll('.trans-text');
+        transTexts.forEach(el => {
+            if (globalTransActive) {
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        });
+    }
+</script>
+</body>
+</html>
