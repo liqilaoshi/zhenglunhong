@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>物理摸底测验 · Tes Awal Fisika</title>
+<style>
+:root{--ink:#1f2a44;--blue:#2f6bff;--green:#12915a;--red:#d63d4a;--yellow:#ffd84d;--bg:#eef4ff;--mut:#5b6785}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;background:#fff;padding:8px 12px;box-shadow:0 2px 8px #0001;z-index:5}
+.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;max-width:760px;margin:auto}
+.top button{font-size:14px;padding:2px 9px}
+.bar{height:10px;background:#dde5f5;border-radius:9px;max-width:760px;margin:8px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+main{max-width:760px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #2f6bff18}
+h1,h2,h3{line-height:1.35;margin:.2em 0 .5em}
+button{font:inherit;color:var(--ink);cursor:pointer;border:2px solid #c9d6f5;background:#fff;border-radius:12px;padding:7px 14px}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+button.on{background:var(--yellow);border-color:#e0b400}
+button:disabled{opacity:.45;cursor:default}
+.say{font-size:15px;padding:1px 9px;margin-left:6px}
+.big{font-size:54px;text-align:center;line-height:1.3}
+svg{width:100%;height:auto;background:#f3f8ff;border-radius:14px;display:block;margin:6px 0}
+svg text{font-size:22px;fill:var(--ink)}
+.qt{font-size:21px;font-weight:600;margin:.4em 0}
+.chip{display:inline-block;background:#e8efff;border-radius:20px;padding:0 12px;font-size:15px;color:var(--mut)}
+.opts button{display:block;width:100%;text-align:left;margin:8px 0}
+.opts button.pick{background:#e0eaff;border-color:var(--blue);font-weight:700}
+.opts button.idk{color:var(--mut);border-style:dashed}
+.opts button.idk.pick{color:var(--ink)}
+.ribbon{background:var(--blue);color:#fff;border-radius:14px;padding:8px 14px;font-size:20px;font-weight:700;margin-bottom:10px;text-align:center}
+.nav{display:flex;justify-content:space-between;gap:10px;padding-bottom:30px}
+.mut{color:var(--mut);font-size:16px}
+input.txt{font:inherit;width:100%;padding:8px 12px;border:2px solid #c9d6f5;border-radius:12px;margin:8px 0}
+ul.tight{padding-left:1.2em;margin:.3em 0}
+/* report */
+.dom{margin:14px 0}
+.dom .h{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.track{height:16px;background:#e3e9f6;border-radius:9px;overflow:hidden;margin:4px 0}
+.track i{display:block;height:100%;border-radius:9px}
+.g{background:var(--green)}.y{background:#f0a500}.r{background:var(--red)}
+.tag{display:inline-block;border-radius:8px;padding:0 8px;font-size:15px;color:#fff}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.5}
+th,td{border:1px solid #d7e0f4;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f0f5ff}
+details{border:1px solid #d7e0f4;border-radius:12px;padding:6px 12px;margin:8px 0;font-size:17px;line-height:1.5}
+summary{cursor:pointer}
+textarea{width:100%;height:150px;font:14px/1.4 monospace;border:2px solid #c9d6f5;border-radius:12px;padding:8px}
+.ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}
+@media print{header,.nav,.noprint{display:none!important}body{background:#fff;font-size:15px}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <b id="where">🧪</b>
+  <span><button data-lang="id">Indonesia</button> <button data-lang="en">English</button> <button data-lang="zh">中文</button></span>
+ </div>
+ <div class="bar"><i id="bar"></i></div>
+</header>
+<main><div id="page"></div></main>
+
+<script>
+const $=s=>document.querySelector(s);
+const L=(id,en,zh)=>({id,en,zh});
+const S=s=>({id:s,en:s,zh:s});
+const MIN="−";
+
+/* ---------- 图（不含文字语言，三语通用） ---------- */
+const AR=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d63d4a"/></marker></defs>`;
+function numline(){let s=`<svg viewBox="0 0 600 100" role="img" aria-label="number line">`;
+ s+=`<line x1="20" y1="60" x2="580" y2="60" stroke="#667" stroke-width="3"/>`;
+ for(let v=-5;v<=5;v++){const x=300+v*50;s+=`<line x1="${x}" y1="52" x2="${x}" y2="68" stroke="#667" stroke-width="2"/><text text-anchor="middle" x="${x}" y="92">${v<0?MIN+(-v):v}</text>`}
+ return s+`<circle cx="150" cy="60" r="9" fill="#d63d4a"/><text text-anchor="middle" x="150" y="35" style="font-weight:700">P</text></svg>`}
+const WALK=`<svg viewBox="0 0 600 150" role="img" aria-label="walk 3 m east then 3 m back">${AR}
+<text x="62" y="72" style="font-size:38px">🧍</text>
+<line x1="110" y1="60" x2="400" y2="60" stroke="#d63d4a" stroke-width="5" marker-end="url(#ar)"/><text x="230" y="48">3 m</text>
+<line x1="400" y1="105" x2="110" y2="105" stroke="#2f6bff" stroke-width="5" marker-end="url(#ar)"/><text x="230" y="140">3 m</text>
+<text x="440" y="70">➡ E</text><text x="440" y="115">⬅ W</text></svg>`;
+const TRI=`<svg viewBox="0 0 400 250" role="img" aria-label="3 m east, 4 m north">${AR}
+<polyline points="60,215 210,215 210,25" fill="none" stroke="#2f6bff" stroke-width="5"/>
+<line x1="60" y1="215" x2="210" y2="25" stroke="#d63d4a" stroke-width="4" stroke-dasharray="9 6" marker-end="url(#ar)"/>
+<text x="110" y="240">3 m</text><text x="222" y="125">4 m</text><text x="105" y="110" style="fill:#d63d4a;font-weight:700">?</text>
+<text x="30" y="215" style="font-size:30px">🧍</text><text x="300" y="60">⬆ N</text><text x="300" y="215">➡ E</text></svg>`;
+const CARS2=`<svg viewBox="0 0 600 150" role="img" aria-label="race A 10 s, B 20 s">
+<text x="10" y="48" style="font-size:34px">🚗</text><line x1="60" y1="40" x2="520" y2="40" stroke="#99a" stroke-width="3" stroke-dasharray="8 6"/><text x="530" y="48" style="font-size:30px">🏁</text><text x="70" y="30" style="font-weight:700">A · 100 m · 10 s</text>
+<text x="10" y="123" style="font-size:34px">🚙</text><line x1="60" y1="115" x2="520" y2="115" stroke="#99a" stroke-width="3" stroke-dasharray="8 6"/><text x="530" y="123" style="font-size:30px">🏁</text><text x="70" y="105" style="font-weight:700">B · 100 m · 20 s</text></svg>`;
+const CARS60=`<svg viewBox="0 0 600 130" role="img" aria-label="two cars both 60 km/h east">${AR}
+<text x="30" y="60" style="font-size:44px">🚗</text><text x="42" y="105" style="font-weight:700">A</text><line x1="100" y1="45" x2="250" y2="45" stroke="#d63d4a" stroke-width="5" marker-end="url(#ar)"/><text x="105" y="35">60 km/h</text>
+<text x="330" y="60" style="font-size:44px">🚙</text><text x="342" y="105" style="font-weight:700">B</text><line x1="400" y1="45" x2="550" y2="45" stroke="#d63d4a" stroke-width="5" marker-end="url(#ar)"/><text x="405" y="35">60 km/h</text></svg>`;
+const GRAPH=`<svg viewBox="0 0 600 215" role="img" aria-label="distance-time graph, horizontal line">
+<line x1="80" y1="175" x2="80" y2="15" stroke="#334" stroke-width="3"/><line x1="80" y1="175" x2="570" y2="175" stroke="#334" stroke-width="3"/>
+<text x="92" y="28" style="font-weight:700">d (m)</text><text x="520" y="205" style="font-weight:700">t (s)</text>
+${[10,20,30].map(v=>`<line x1="74" y1="${175-v*4}" x2="86" y2="${175-v*4}" stroke="#334" stroke-width="2"/><text text-anchor="end" x="68" y="${182-v*4}">${v}</text>`).join('')}
+${[1,2,3,4,5].map(v=>`<line x1="${80+v*85}" y1="169" x2="${80+v*85}" y2="181" stroke="#334" stroke-width="2"/><text text-anchor="middle" x="${80+v*85}" y="203">${v}</text>`).join('')}
+<line x1="80" y1="95" x2="505" y2="95" stroke="#d63d4a" stroke-width="6"/><circle cx="80" cy="95" r="6" fill="#d63d4a"/><circle cx="505" cy="95" r="6" fill="#d63d4a"/></svg>`;
+
+/* ---------- 七个单元 ---------- */
+const DOM=[
+ {e:"🔢",n:L("Alat Matematika","Math Tools","数学工具")},
+ {e:"📏",n:L("Satuan & Pengukuran","Units & Measuring","单位与测量")},
+ {e:"🚌",n:L("Gerak, Diam & Acuan","Motion, Rest & Reference","运动、静止与参考系")},
+ {e:"👣",n:L("Waktu, Jarak & Perpindahan","Time, Distance & Displacement","时间、路程与位移")},
+ {e:"🏎️",n:L("Kecepatan & Grafik","Speed & Graphs","速度与图像")},
+ {e:"💪",n:L("Gaya & Kelembaman","Force & Inertia","力与惯性")},
+ {e:"⚡",n:L("Energi, Panas & Listrik","Energy, Heat & Electricity","能量、热与电")}
+];
+
+/* ---------- 28 题 ---------- */
+const Qs=[
+/* 0 数学工具 */
+{d:0,pic:"🌡️",q:L("Mana angka yang PALING KECIL?","Which number is the SMALLEST?","下面哪个数最小？"),o:["3",MIN+"2","0",MIN+"7"],a:3,m:"neg-order",
+ ex:L("Di garis bilangan, makin ke kiri makin kecil. −7 paling kiri.","On the number line, further left means smaller. −7 is furthest left.","数轴上越靠左越小，−7 最靠左。")},
+{d:0,pic:"➖",q:L("Hitung: 5 − (−3) = ?","Calculate: 5 − (−3) = ?","计算：5 − (−3) = ？"),o:["2","8",MIN+"8",MIN+"2"],a:1,m:"neg-sub",
+ ex:L("Mengurangi bilangan negatif sama dengan menambah: 5 + 3 = 8.","Subtracting a negative is the same as adding: 5 + 3 = 8.","减去一个负数，等于加上它的相反数：5 + 3 = 8。")},
+{d:0,pic:"📍",svg:numline(),q:L("Titik P ada di angka berapa pada garis bilangan?","What number is point P at on the number line?","数轴上的点 P 表示哪个数？"),o:["3",MIN+"2",MIN+"3",MIN+"4"],a:2,m:"numline",
+ ex:L("P ada di sebelah kiri 0, sejauh 3 langkah, jadi −3.","P is to the left of 0, 3 steps away, so −3.","P 在 0 的左边，距离 3 格，所以是 −3。")},
+{d:0,pic:"✏️",q:L("2 pensil harganya 6 koin. Berapa koin harga 5 pensil (harga tiap pensil sama)?","2 pencils cost 6 coins. How many coins do 5 pencils cost (same price each)?","2 支铅笔 6 枚硬币。每支价格相同，5 支要多少枚硬币？"),o:["15","12","10","30"],a:0,m:"ratio",
+ ex:L("1 pensil = 3 koin, jadi 5 pensil = 15 koin.","1 pencil = 3 coins, so 5 pencils = 15 coins.","1 支 = 3 枚，所以 5 支 = 15 枚。")},
+/* 1 单位 */
+{d:1,pic:"🛣️",q:L("1 km sama dengan berapa meter?","1 km equals how many metres?","1 千米等于多少米？"),o:["10","100","1000","10000"],a:2,m:"unit-metric",
+ ex:L("“kilo” berarti 1000. 1 km = 1000 m.","“kilo” means 1000. 1 km = 1000 m.","“千”表示 1000，1 km = 1000 m。")},
+{d:1,pic:"⏰",q:L("1½ jam = … menit","1½ hours = … minutes","1½ 小时 = …… 分钟"),o:["90","100","150","15"],a:0,m:"time-base60",
+ ex:L("1 jam = 60 menit, ½ jam = 30 menit. 60 + 30 = 90.","1 hour = 60 min, ½ hour = 30 min. 60 + 30 = 90.","1 小时 = 60 分，½ 小时 = 30 分，60 + 30 = 90。")},
+{d:1,pic:"⚖️🍎",q:L("Alat apa yang tepat untuk mengukur MASSA sebuah apel?","Which tool is right for measuring the MASS of an apple?","测量一个苹果的质量，应该用哪种工具？"),
+ o:[L("Penggaris","Ruler","直尺"),L("Termometer","Thermometer","温度计"),L("Stopwatch","Stopwatch","秒表"),L("Neraca / timbangan","Balance / scale","天平 / 秤")],a:3,m:"instr",
+ ex:L("Massa diukur dengan neraca atau timbangan.","Mass is measured with a balance or scale.","质量用天平或秤来测。")},
+{d:1,pic:"📐",q:L("250 cm = … m","250 cm = … m","250 厘米 = …… 米"),o:[L("0,25","0.25","0.25"),L("2,5","2.5","2.5"),"25","2500"],a:1,m:"unit-metric",
+ ex:L("100 cm = 1 m, jadi 250 cm = 2,5 m.","100 cm = 1 m, so 250 cm = 2.5 m.","100 cm = 1 m，所以 250 cm = 2.5 m。")},
+/* 2 运动与参考系 */
+{d:2,pic:"🏃",q:L("Sebuah benda dikatakan BERGERAK jika…","An object is MOVING when…","物体“在运动”是指……"),
+ o:[L("benda itu punya mesin","it has an engine","它有发动机"),L("benda itu besar dan berat","it is big and heavy","它又大又重"),L("posisinya berubah terhadap benda lain (acuan) seiring waktu","its position changes compared with another object (reference) over time","相对于另一个物体（参考物），它的位置随时间改变"),L("benda itu terlihat cepat","it looks fast","它看起来很快")],a:2,m:"motion-def",
+ ex:L("Bergerak = posisi berubah terhadap acuan seiring waktu.","Moving = position changes relative to a reference over time.","运动 = 相对于参考物，位置随时间改变。")},
+{d:2,pic:"🚌🧍",q:L("Kamu duduk di dalam bus yang sedang melaju. Terhadap KURSI bus, kamu…","You sit in a moving bus. Compared with the bus SEAT, you are…","你坐在行驶的公交车里。相对于车上的座位，你……"),
+ o:[L("diam","at rest","是静止的"),L("bergerak maju","moving forward","在向前运动"),L("bergerak mundur","moving backward","在向后运动"),L("tidak bisa dijawab","cannot say","无法判断")],a:0,m:"ref-ground-only",
+ ex:L("Posisimu terhadap kursi tidak berubah, jadi kamu diam terhadap kursi.","Your position relative to the seat does not change, so you are at rest relative to it.","你相对于座位的位置没变，所以相对座位是静止的。")},
+{d:2,pic:"🚆🌳",q:L("Di dalam kereta yang melaju, pohon di luar jendela tampak bergerak ke belakang. Mengapa?","In a moving train, trees outside the window seem to move backward. Why?","在行驶的火车里，窗外的树看起来在向后退。为什么？"),
+ o:[L("Pohonnya benar-benar berjalan mundur","The trees really walk backward","树真的在往后走"),L("Kita memakai kereta (diri kita) sebagai acuan, dan posisi pohon berubah terhadap kita","We use the train (ourselves) as reference, and the trees change position relative to us","我们以火车（自己）为参考，树相对于我们的位置在变"),L("Mata kita salah melihat","Our eyes are wrong","眼睛看错了"),L("Karena ada angin","Because of the wind","因为有风")],a:1,m:"ref-absolute",
+ ex:L("Gerak itu relatif: tergantung benda acuan yang dipilih.","Motion is relative: it depends on the chosen reference.","运动是相对的，取决于选哪个物体做参考。")},
+{d:2,pic:"🚗🚙",svg:CARS60,q:L("Mobil A dan B melaju ke timur, masing-masing 60 km/jam. Menurut pengemudi A, mobil B…","Cars A and B both drive east at 60 km/h. For the driver of A, car B is…","A、B 两车都以 60 km/h 向东行驶。对 A 车司机来说，B 车……"),
+ o:[L("bergerak ke timur 60 km/jam","moving east at 60 km/h","以 60 km/h 向东运动"),L("bergerak ke barat 60 km/jam","moving west at 60 km/h","以 60 km/h 向西运动"),L("bergerak ke timur 120 km/jam","moving east at 120 km/h","以 120 km/h 向东运动"),L("diam (posisinya tidak berubah terhadap A)","at rest (its position relative to A does not change)","静止（相对 A 的位置不变）")],a:3,m:"rel-vel",mo:{0:"ref-absolute"},
+ ex:L("Kecepatan dan arah sama, jadi jarak A–B tetap: B diam terhadap A.","Same speed and direction, so the A–B gap stays the same: B is at rest relative to A.","速度和方向相同，A、B 间距不变：B 相对 A 静止。")},
+/* 3 时间路程位移 */
+{d:3,pic:"🕖",q:L("“Pukul 07.00 pelajaran dimulai.” Pukul 07.00 adalah…","“Class starts at 7:00.” 7:00 is…","“7:00 开始上课。”7:00 是……"),
+ o:[L("satu saat tertentu (titik waktu)","one specific moment (a point in time)","一个确定的瞬间（时刻）"),L("lamanya waktu (selang waktu)","how long something lasts (a time interval)","持续的时间长短（时间间隔）"),L("kecepatan","a speed","速度"),L("jarak","a distance","距离")],a:0,m:"instant-interval",
+ ex:L("Pukul 07.00 adalah titik waktu. “45 menit” adalah selang waktu.","7:00 is a point in time. “45 minutes” is an interval.","7:00 是时刻（一个点）；“45 分钟”是时间间隔（一段）。")},
+{d:3,pic:"🚶",svg:WALK,q:L("Budi berjalan 3 m ke timur, lalu 3 m kembali ke barat sampai titik awal. Berapa JARAK TEMPUH (panjang lintasan yang dilalui)?","Budi walks 3 m east, then 3 m back west to the start. What is the DISTANCE he travelled (length of the path)?","小明向东走 3 m，再向西走 3 m 回到起点。他走过的路程是多少？"),
+ o:["0 m","3 m","6 m","9 m"],a:2,m:"dist-disp",
+ ex:L("Jarak tempuh menjumlah semua langkah: 3 + 3 = 6 m.","Distance adds up every step: 3 + 3 = 6 m.","路程把走过的都加起来：3 + 3 = 6 m。")},
+{d:3,pic:"🎯",svg:WALK,q:L("Pada gerak yang sama, berapa PERPINDAHAN Budi (dari posisi awal ke posisi akhir)?","For the same walk, what is Budi’s DISPLACEMENT (from start position to end position)?","同样的运动，他的位移是多少（从起点指向终点）？"),
+ o:[L("6 m","6 m","6 m"),L("3 m ke timur","3 m east","向东 3 m"),L("3 m ke barat","3 m west","向西 3 m"),L("0 m","0 m","0 m")],a:3,m:"dist-disp",
+ ex:L("Awal dan akhir di tempat yang sama, jadi perpindahan = 0.","Start and end are the same place, so displacement = 0.","起点和终点是同一个地方，所以位移 = 0。")},
+{d:3,pic:"📐",svg:TRI,q:L("Ani berjalan 3 m ke timur, lalu 4 m ke utara. Berapa panjang garis lurus dari titik awal ke titik akhir?","Ani walks 3 m east, then 4 m north. How long is the straight line from start to end?","小红向东走 3 m，再向北走 4 m。从起点到终点的直线距离是多少？"),
+ o:["7 m","5 m","1 m","12 m"],a:1,m:"disp-vector",
+ ex:L("Segitiga siku-siku 3–4–5: √(3² + 4²) = 5 m.","Right triangle 3–4–5: √(3² + 4²) = 5 m.","直角三角形 3-4-5：√(3² + 4²) = 5 m。")},
+/* 4 速度与图像 */
+{d:4,pic:"🏁",svg:CARS2,q:L("Dua mobil sama-sama menempuh 100 m. Mobil A butuh 10 s, mobil B butuh 20 s. Mana yang LEBIH CEPAT?","Both cars travel 100 m. Car A takes 10 s, car B takes 20 s. Which is FASTER?","两辆车都跑 100 m。A 用 10 s，B 用 20 s。哪辆更快？"),
+ o:[L("Mobil B","Car B","B 车"),L("Mobil A","Car A","A 车"),L("Sama cepat","Same speed","一样快"),L("Tidak bisa dibandingkan","Cannot compare","无法比较")],a:1,m:"speed-concept",
+ ex:L("Jarak sama, waktu lebih singkat → lebih cepat.","Same distance, less time → faster.","路程相同，用时更短 → 更快。")},
+{d:4,pic:"🚲",q:L("Sepeda menempuh 60 m dalam 10 s. Berapa kecepatannya?","A bike covers 60 m in 10 s. What is its speed?","自行车 10 s 行驶 60 m，速度是多少？"),o:["600 m/s","50 m/s","70 m/s","6 m/s"],a:3,m:"speed-formula",
+ ex:L("Kecepatan = jarak ÷ waktu = 60 ÷ 10 = 6 m/s.","Speed = distance ÷ time = 60 ÷ 10 = 6 m/s.","速度 = 路程 ÷ 时间 = 60 ÷ 10 = 6 m/s。")},
+{d:4,pic:"🚗",q:L("Mobil melaju 60 km/jam selama 2 jam. Berapa jarak yang ditempuh?","A car drives at 60 km/h for 2 hours. How far does it go?","汽车以 60 km/h 行驶 2 小时，走了多远？"),o:["120 km","30 km","62 km","60 km"],a:0,m:"speed-formula",
+ ex:L("Jarak = kecepatan × waktu = 60 × 2 = 120 km.","Distance = speed × time = 60 × 2 = 120 km.","路程 = 速度 × 时间 = 60 × 2 = 120 km。")},
+{d:4,pic:"📈",svg:GRAPH,q:L("Grafik jarak (d) terhadap waktu (t) sebuah benda berupa GARIS MENDATAR. Artinya benda itu…","The distance (d) – time (t) graph of an object is a HORIZONTAL LINE. It means the object is…","一个物体的“距离 d–时间 t”图像是一条水平线。这表示物体……"),
+ o:[L("bergerak dengan kecepatan tetap","moving at constant speed","在做匀速运动"),L("bergerak makin cepat","speeding up","越来越快"),L("diam (tidak bergerak)","at rest (not moving)","静止（没有运动）"),L("kembali ke titik awal","returning to the start","正在回到起点")],a:2,m:"graph-slope",
+ ex:L("Waktu berjalan tetapi jaraknya tetap 20 m → benda tidak bergerak.","Time passes but the distance stays 20 m → the object is not moving.","时间在走，距离一直是 20 m → 物体没动。")},
+/* 5 力与惯性 */
+{d:5,pic:"🍎⬇️",q:L("Satuan gaya adalah…","The unit of force is the…","力的单位是……"),
+ o:[L("kilogram (kg)","kilogram (kg)","千克 (kg)"),L("meter per detik (m/s)","metre per second (m/s)","米每秒 (m/s)"),L("newton (N)","newton (N)","牛顿 (N)"),L("joule (J)","joule (J)","焦耳 (J)")],a:2,m:"force-unit",
+ ex:L("Gaya diukur dalam newton (N). kg = massa, m/s = kecepatan, J = energi.","Force is measured in newtons (N). kg = mass, m/s = speed, J = energy.","力的单位是牛顿 (N)。kg 是质量，m/s 是速度，J 是能量。")},
+{d:5,pic:"⚽",q:L("Bola ditendang di lapangan rumput, lalu menggelinding dan berhenti. Apa penyebab utama bola berhenti?","A ball is kicked across grass, rolls and stops. What mainly makes it stop?","足球在草地上被踢出后，滚着滚着停下来。主要原因是什么？"),
+ o:[L("Gaya dari tendangan sudah habis","The force from the kick ran out","踢球的力用完了"),L("Gesekan dari rumput (dan udara) melawan gerakan bola","Friction from the grass (and air) acts against the motion","草地（和空气）的摩擦力阻碍了运动"),L("Gravitasi menarik bola ke samping","Gravity pulls the ball sideways","重力把球往旁边拉"),L("Bola menjadi lelah","The ball gets tired","球累了")],a:1,m:"force-motion",mo:{2:"friction"},
+ ex:L("Tanpa gesekan, bola akan terus bergerak. Gesekan memperlambatnya.","Without friction the ball would keep moving. Friction slows it down.","没有摩擦的话球会一直滚下去，是摩擦让它慢下来。")},
+{d:5,pic:"🚌💨",q:L("Saat bus mengerem mendadak, penumpang terdorong ke depan. Penyebabnya…","When a bus brakes suddenly, passengers lurch forward. The reason is…","公交车突然刹车时，乘客向前倾。原因是……"),
+ o:[L("kelembaman (inersia): tubuh cenderung tetap bergerak maju","inertia: the body tends to keep moving forward","惯性：身体想保持原来向前的运动"),L("bus mendorong penumpang ke depan","the bus pushes passengers forward","车把乘客往前推"),L("gravitasi","gravity","重力"),L("angin di dalam bus","wind inside the bus","车里的风")],a:0,m:"inertia",
+ ex:L("Bus melambat, tubuh tetap ingin bergerak dengan kecepatan lama. Itu inersia.","The bus slows but your body keeps its old motion. That is inertia.","车减速了，身体还想保持原来的速度，这就是惯性。")},
+{d:5,pic:"🧑‍🚀🌙",q:L("Seorang astronot bermassa 60 kg di Bumi pergi ke Bulan. Massanya di Bulan…","An astronaut with a mass of 60 kg on Earth goes to the Moon. Their mass on the Moon is…","一名在地球上质量为 60 kg 的宇航员去了月球。他在月球上的质量……"),
+ o:["10 kg","0 kg","360 kg",L("tetap 60 kg","still 60 kg","仍是 60 kg")],a:3,m:"mass-weight",
+ ex:L("Massa tidak berubah di tempat lain. Yang berubah adalah berat.","Mass does not change with place. Weight does.","质量不随地点改变，变的是重量。")},
+/* 6 能量热电 */
+{d:6,pic:"🚗💨",q:L("Mobil yang sedang bergerak memiliki energi…","A moving car has … energy.","正在行驶的汽车具有……能。"),
+ o:[L("kinetik (energi gerak)","kinetic (movement) energy","动能（运动的能量）"),L("cahaya","light","光"),L("tidak punya energi","no energy","没有能量"),L("bunyi","sound","声")],a:0,m:"energy-kind",
+ ex:L("Benda yang bergerak punya energi kinetik.","Moving objects have kinetic energy.","运动的物体具有动能。")},
+{d:6,pic:"☕🌡️",q:L("Segelas air panas dibiarkan di meja. Apa yang terjadi?","A glass of hot water is left on a table. What happens?","一杯热水放在桌上，会发生什么？"),
+ o:[L("“Dingin” mengalir dari udara ke dalam air","“Cold” flows from the air into the water","“冷”从空气流进水里"),L("Air tetap panas selamanya","The water stays hot forever","水会一直热着"),L("Panas berpindah dari air ke udara sekitar, air menjadi dingin","Heat moves from the water to the surrounding air, so the water cools","热从水传到周围空气，水慢慢变凉"),L("Air menjadi makin panas","The water gets hotter","水越来越热")],a:2,m:"heat-flow",mo:{0:"heat-flow"},
+ ex:L("Panas selalu berpindah dari yang lebih panas ke yang lebih dingin.","Heat always moves from hotter to colder.","热总是从高温物体传向低温物体。")},
+{d:6,pic:"⬇️⚽",q:L("Sebuah bola dijatuhkan dari atas. Saat jatuh…","A ball is dropped from a height. While falling…","一个球从高处落下。下落时……"),
+ o:[L("energi potensial bertambah, kecepatan berkurang","potential energy increases, speed decreases","势能增加，速度减小"),L("energi potensial berkurang, kecepatan bertambah","potential energy decreases, speed increases","势能减少，速度增大"),L("energi potensial dan kecepatan tetap","potential energy and speed stay the same","势能和速度都不变"),L("energi potensial berkurang, kecepatan berkurang","potential energy decreases, speed decreases","势能减少，速度也减小")],a:1,m:"energy-conv",
+ ex:L("Makin rendah, energi potensial berubah menjadi energi gerak.","Lower and lower: potential energy turns into kinetic energy.","越落越低：势能转化为动能。")},
+{d:6,pic:"🔋💡",q:L("Agar lampu pada rangkaian sederhana (baterai + kabel + lampu) menyala, rangkaiannya harus…","For a lamp in a simple circuit (battery + wires + lamp) to light up, the circuit must be…","要让简单电路（电池 + 导线 + 灯泡）里的灯亮，电路必须……"),
+ o:[L("terbuka (ada bagian yang putus)","open (with a gap)","断开（有缺口）"),L("tanpa baterai","without a battery","没有电池"),L("memakai kabel yang sangat panjang","using a very long wire","导线非常长"),L("tertutup (membentuk lingkaran penuh)","closed (a complete loop)","闭合（形成完整回路）")],a:3,m:"circuit",
+ ex:L("Arus hanya mengalir jika rangkaian tertutup.","Current only flows in a closed loop.","只有闭合回路才有电流。")}
+];
+const N=Qs.length;
+
+/* ---------- 技能点说明（给老师/家长） ---------- */
+const MIS={
+ "neg-order":["比较负数大小","以为“数字看起来大”就大（把 −2 当成比 −7 小）","用温度计、地下楼层、数轴练习：越往左越小。"],
+ "neg-sub":["负数的减法","减去负数时没有变成加法","用数轴“走路”或“欠钱”例子，练 10 题 a − (−b)。"],
+ "numline":["读数轴","分不清正负方向或刻度","让孩子在数轴上自己标点，并用语言说“在 0 的左边 3 格”。"],
+ "ratio":["比例与倍数","已知几个对应多少，求别的数量（速度计算的基础）","先求“1 个是多少”，再乘；用购物例子练习。"],
+ "unit-metric":["长度单位换算","km、m、cm 之间的 10/100/1000 关系不稳","做一张换算卡：1 km = 1000 m，1 m = 100 cm，并练习。"],
+ "time-base60":["时间单位换算","把 1 小时当成 100 分钟（十进制思维）","用时钟图练习：半小时 = 30 分。"],
+ "instr":["常用测量工具","不熟悉尺、秤、温度计、秒表对应的物理量","配图词卡：工具 ↔ 物理量 ↔ 单位。"],
+ "motion-def":["运动的定义","不清楚“运动 = 相对参考物位置改变”","回到网课第 1 天第 2 关，让孩子用动画自己解释。"],
+ "ref-ground-only":["参考系可以不是地面","默认只有“相对地面”才算动","用“坐在公交上，相对座位/相对路边的树”的对比练习。"],
+ "ref-absolute":["运动的相对性","认为动与不动是绝对的，不明白“相对于谁”","用窗外的树、同向行驶的车等例子，反复问：“相对于谁？”"],
+ "rel-vel":["相对速度（同向同速）","同方向同速度时，彼此相对静止","用并排走路、并排行驶的例子说明。"],
+ "instant-interval":["时刻与时间间隔","分不清“一个点”和“一段时间”","在时间轴上画点和线段，练 8 个生活例子。"],
+ "dist-disp":["路程与位移","把路程和位移混为一谈（来回走：路程 6 m，位移 0）","让孩子在地上真的走一遍，再画箭头；这是第 2 天的核心。"],
+ "disp-vector":["位移是起点到终点的直线","不会求直线距离，或不会勾股定理","先补直角三角形 3-4-5，再学位移。"],
+ "speed-concept":["速度的含义","不明白“同样路程，用时越短越快”","用两人赛跑比较，再引入 v = s / t。"],
+ "speed-formula":["速度公式 v = s/t 及其变形","乘除颠倒，或不会用 s = v × t","用三角公式卡，每种变形各练 5 题。"],
+ "graph-slope":["读运动图像","把水平线当成“在动”","用“站在原地计时”的例子；斜线才是在运动。"],
+ "force-unit":["力的单位","不熟悉牛顿 (N)，与质量/能量单位混淆","配图词卡：kg—质量，N—力，J—能量，m/s—速度。"],
+ "force-motion":["“运动需要力来维持”的前概念","以为力用完了物体才会停（古典误解）","用冰面/光滑桌面例子，说明是摩擦力让物体停下。"],
+ "friction":["摩擦力阻碍运动","不知道摩擦力是让物体停下来的原因","手推书本在桌面/地毯上滑动的对比实验。"],
+ "inertia":["惯性","不理解“物体想保持原来的运动状态”","用“急刹车身体前倾”“抽桌布”例子。"],
+ "mass-weight":["质量与重量","以为质量会随地点改变","强调：质量 = 有多少物质，到哪都一样。"],
+ "energy-kind":["能量的种类","不知道运动的物体有动能","配图列出动能、势能、热能、光能等。"],
+ "heat-flow":["热的传递方向","以为有“冷”在流动，或热不会散失","用热水杯变凉的例子：热从高温流向低温。"],
+ "energy-conv":["能量转化","不知道下落时势能变动能","用滑梯、过山车图示，做能量转化箭头。"],
+ "circuit":["简单电路","不知道电路必须闭合成回路","用实物（电池+灯泡+导线）或画图演示通路和断路。"]
+};
+const ADV=[
+ {r:"数学工具是位移（第2天）与速度计算的基础。建议先花 1～2 周补正负数、数轴、比例，再继续网课。",y:"基本可用，但负数/数轴细节不稳。进入第 2 天前，各练 10 题。",g:"数学工具足以支持初中物理。"},
+ {r:"单位换算会让所有计算卡住。先把 km–m–cm、小时–分–秒练熟。",y:"换算偶尔出错，做题时让孩子先写出单位。",g:"单位与测量没有问题。"},
+ {r:"这是第 1 天的核心。建议放慢，用“坐车看窗外”的生活例子，让孩子用自己的话说出“相对于谁”，再继续。",y:"部分概念可用，错的题请对照“有误解的知识点”回看第 1 天对应关卡。",g:"运动与参考系的基础不错，可以继续第 1 天。"},
+ {r:"路程与位移是第 2 天的难点。建议先动手走一走、画一画，再做计算题。",y:"概念大致懂，但路程/位移或时刻/时间间隔会混淆，多做图示题。",g:"时间、路程、位移基础不错。"},
+ {r:"速度是后面所有运动学的基础。先理解“越短时间越快”，再学 v = s/t。",y:"公式或图像仍有错误，建议用三角公式卡多练。",g:"速度与图像的基础不错。"},
+ {r:"力和惯性的前概念需要纠正，建议配实验或动画，从“摩擦让物体停下”开始。",y:"部分前概念仍在，请对照“有误解的知识点”。",g:"力与惯性的基础不错。"},
+ {r:"能量、热、电的生活常识较弱。这部分不影响第 1～2 天，可以之后再补。",y:"部分常识不稳，可以边学边补。",g:"能量、热、电的常识不错。"}
+];
+
+/* ---------- 界面文字 ---------- */
+const UI={
+ start:L("Mulai","Start","开始"),cont:L("Lanjutkan","Continue","继续"),
+ next:L("Lanjut ➡","Next ➡","下一题 ➡"),back:L("⬅ Kembali","⬅ Back","⬅ 上一题"),finish:L("Selesai ✔","Finish ✔","完成 ✔"),
+ idk:L("Saya tidak tahu","I don't know","我不知道"),name:L("Nama (boleh kosong)","Name (optional)","名字（可不填）"),
+ restart:L("🔁 Mulai dari awal","🔁 Start over","🔁 重新开始"),
+ yours:L("Jawabanmu","Your answer","你的答案"),right:L("Jawaban benar","Correct answer","正确答案")
+};
+const ql=i=>[`Soal ${i+1} / ${N}`,`Question ${i+1} / ${N}`,`第 ${i+1} / ${N} 题`];
+
+/* ---------- 状态 ---------- */
+let st={name:"",lang:"id",cur:-1,ans:{},tm:{},done:false};
+try{const s=JSON.parse(localStorage.getItem("wuli_diag")||"null");if(s&&s.ans)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem("wuli_diag",JSON.stringify(st))}catch(e){}};
+const t=o=>o[st.lang]||o.id;
+const opt=(q,n)=>{const o=q.o[n];return typeof o==="string"?S(o):o};
+let qStart=0;
+
+/* ---------- 渲染 ---------- */
+function setBar(p){$("#bar").style.width=p+"%"}
+function intro(){
+ const H={
+  id:["Halo! 👋 Ini BUKAN ujian.","Tes ini hanya untuk tahu bagian mana yang sudah kamu mengerti, supaya pelajaran berikutnya lebih mudah. Tidak ada nilai yang dimarahi.",["28 soal pilihan ganda, sekitar 25–35 menit.","Kalau tidak tahu, pilih 🤷 “Saya tidak tahu”. Itu lebih baik daripada menebak!","Kamu boleh ganti bahasa kapan saja (Indonesia / English / 中文).","Jawaban benar/salah baru ditunjukkan setelah semua selesai."]],
+  en:["Hello! 👋 This is NOT an exam.","This check-up only shows which parts you already understand, so later lessons are easier. Nobody will be upset about the score.",["28 multiple-choice questions, about 25–35 minutes.","If you don’t know, choose 🤷 “I don’t know”. That is better than guessing!","You can change the language at any time (Indonesia / English / 中文).","Right and wrong answers are shown only after you finish."]],
+  zh:["你好！👋 这不是考试。","这个测验只是想知道你哪些地方已经懂了，让以后的课更容易。分数不会被责怪。",["共 28 道选择题，大约 25～35 分钟。","不会就选 🤷“我不知道”，比乱猜更好！","可以随时切换语言（Indonesia / English / 中文）。","全部做完后才会显示对错。"]]
+ }[st.lang];
+ const has=Object.keys(st.ans).length>0&&!st.done;
+ $("#page").innerHTML=`<section class="card"><div class="big">🧪🔬</div><h1>${H[0]}</h1><p>${H[1]}</p><ul class="tight">${H[2].map(x=>`<li>${x}</li>`).join("")}</ul>
+ <input class="txt" id="nm" placeholder="${t(UI.name)}" value="${(st.name||"").replace(/"/g,"&quot;")}" maxlength="30">
+ <div class="nav" style="padding-bottom:0"><span></span><button class="main" id="go">${has?t(UI.cont):t(UI.start)} ➡</button></div></section>
+ ${has?`<p class="mut" style="text-align:center">${Object.keys(st.ans).length} / ${N}</p>`:""}`;
+ $("#where").textContent="🧪 "+({id:"Tes Awal Fisika",en:"Physics Check-up",zh:"物理摸底测验"})[st.lang];
+ setBar(0);
+}
+function question(){
+ const i=st.cur,q=Qs[i],dm=DOM[q.d],sel=st.ans[i]?st.ans[i].c:undefined;
+ const first=Qs.findIndex(x=>x.d===q.d)===i;
+ $("#where").textContent=ql(i)[["id","en","zh"].indexOf(st.lang)];
+ setBar(i/N*100);
+ $("#page").innerHTML=`${first?`<div class="ribbon">${dm.e} ${t(dm.n)}</div>`:""}
+ <section class="card"><span class="chip">${dm.e} ${t(dm.n)}</span><div class="big">${q.pic}</div>${q.svg||""}
+ <p class="qt">${t(q.q)} <button class="say" data-say="${i}" aria-label="read aloud">🔊</button></p>
+ <div class="opts">${q.o.map((_,n)=>`<button data-n="${n}" class="${sel===n?"pick":""}">${"ABCD"[n]}. ${t(opt(q,n))}</button>`).join("")}
+ <button data-n="-1" class="idk ${sel===-1?"pick":""}">🤷 ${t(UI.idk)}</button></div></section>
+ <div class="nav"><button id="back" ${i===0?"disabled":""}>${t(UI.back)}</button><button class="main" id="nx" ${sel===undefined?"disabled":""}>${i===N-1?t(UI.finish):t(UI.next)}</button></div>`;
+ scrollTo(0,0);qStart=Date.now();
+}
+
+/* ---------- 分析 ---------- */
+function analyze(){
+ const doms=DOM.map(()=>({r:0,w:0,k:0,n:0}));const codes={};const langs={id:{n:0,r:0},en:{n:0,r:0},zh:{n:0,r:0}};let fast=0,ms=0,R=0,K=0,W=0;
+ Qs.forEach((q,i)=>{const a=st.ans[i];const d=doms[q.d];d.n++;
+  if(!a)return;
+  const ok=a.c===q.a;
+  if(a.c===-1){d.k++;K++;(codes[q.m]=codes[q.m]||{w:[],k:[]}).k.push(i+1)}
+  else if(ok){d.r++;R++}
+  else{d.w++;W++;const c=(q.mo&&q.mo[a.c])||q.m;(codes[c]=codes[c]||{w:[],k:[]}).w.push(i+1)}
+  if(a.l&&langs[a.l]&&a.c!==-1){langs[a.l].n++;if(ok)langs[a.l].r++}
+  const tm=st.tm[i];if(tm!==undefined){ms+=tm;if(a.c!==-1&&tm<5000)fast++}
+ });
+ return{doms,codes,langs,fast,ms,R,K,W};
+}
+const lv=p=>p>=.75?"g":p>=.5?"y":"r";
+const lvIcon={g:"🟢",y:"🟡",r:"🔴"};
+const lvName={g:"掌握",y:"部分掌握",r:"需要补"};
+const grp=(A,ds)=>{let r=0,n=0;ds.forEach(d=>{r+=A.doms[d].r;n+=A.doms[d].n});return r/n};
+
+function reportText(A){
+ const p=Math.round(A.R/N*100);
+ const date=new Date().toLocaleDateString("sv");
+ let s=`物理摸底测验结果\n姓名：${st.name||"（未填）"}　日期：${date}　作答用时≈${Math.round(A.ms/60000)} 分钟\n总分：${A.R}/${N}（${p}%）　选错 ${A.W}　不知道 ${A.K}　5 秒内快速作答 ${A.fast} 题\n\n【各单元】\n`;
+ DOM.forEach((d,i)=>{const x=A.doms[i];s+=`${d.e} ${d.n.zh}：${x.r}/${x.n}（选错${x.w}，不知道${x.k}）${lvIcon[lv(x.r/x.n)]}\n`});
+ s+=`\n【逐题】（题号:所选/正确，语言）\n`;
+ s+=Qs.map((q,i)=>{const a=st.ans[i];if(!a)return `${i+1}:未答`;const pick=a.c===-1?"不知道":"ABCD"[a.c];return `${i+1}:${pick}${a.c===q.a?"✓":"✗(正确"+"ABCD"[q.a]+")"}[${a.l||""}]`}).join("  ");
+ s+=`\n\n【需关注的知识点】\n`;
+ Object.entries(A.codes).forEach(([c,v])=>{s+=`- ${MIS[c][0]}：${v.w.length?"选错 Q"+v.w.join(",Q"):""}${v.w.length&&v.k.length?"；":""}${v.k.length?"不知道 Q"+v.k.join(",Q"):""}\n`});
+ s+=`\n【语言】印尼语 ${A.langs.id.r}/${A.langs.id.n}；英语 ${A.langs.en.r}/${A.langs.en.n}；中文 ${A.langs.zh.r}/${A.langs.zh.n}（仅统计非“不知道”的作答）\n`;
+ return s;
+}
+
+function result(){
+ const A=analyze();const p=Math.round(A.R/N*100);
+ $("#where").textContent="🏁";setBar(100);
+ const kid={id:["🎉 Selesai! Terima kasih sudah mengerjakan dengan jujur.",`Kamu menjawab benar ${A.R} dari ${N} soal. Ini hanya titik awal — sekarang kita tahu harus mulai dari mana!`],
+  en:["🎉 Done! Thank you for answering honestly.",`You got ${A.R} out of ${N} right. This is just a starting point — now we know where to begin!`],
+  zh:["🎉 完成了！谢谢你认真作答。",`你答对了 ${A.R} / ${N} 题。这只是起点——现在我们知道从哪里开始了！`]}[st.lang];
+ const verdict=p>=78?"基础比较扎实。如果在英文/中文课上仍然困难，主要障碍很可能是语言（专业词汇和读题），而不是概念。":p>=50?"基础有缺口。下面标红、标黄的单元需要先补，补完再继续网课会更顺利。":"基础比较薄弱，部分概念需要从头建立。建议先从标红的单元补起，不要急着继续新课。";
+ const order=DOM.map((d,i)=>({i,p:A.doms[i].r/A.doms[i].n})).filter(x=>x.p<.75).sort((a,b)=>a.p-b.p);
+ const d1=grp(A,[2]),d2=grp(A,[0,1,3]),d3=grp(A,[0,1,4]);
+ const ready=(x,name,note)=>`<tr><td>${name}</td><td>${lvIcon[lv(x)]} ${lvName[lv(x)]}（${Math.round(x*100)}%）</td><td>${note}</td></tr>`;
+ const wrongC=Object.entries(A.codes).filter(([c,v])=>v.w.length),idkC=Object.entries(A.codes).filter(([c,v])=>v.k.length&&!v.w.length);
+ const guess=(p<40&&A.K<=2)||A.fast>=12;
+ const lg=A.langs,acc=l=>lg[l].n?Math.round(lg[l].r/lg[l].n*100)+"%（"+lg[l].r+"/"+lg[l].n+"）":"—";
+ $("#page").innerHTML=`
+ <section class="card"><div class="big">${p>=78?"🏆":p>=50?"🌟":"💪"}</div><h2 style="text-align:center">${kid[0]}</h2><p style="text-align:center">${kid[1]}</p></section>
+
+ <section class="card"><h2>📋 给老师／家长的分析报告</h2>
+ <p><b>${st.name||"学生"}</b>　总分 <b>${A.R} / ${N}（${p}%）</b>　选错 ${A.W} 题，选“不知道” ${A.K} 题。</p>
+ <p>${verdict}</p>
+ ${guess?`<p class="no">⚠️ 提示：正确率偏低且很少选“不知道”，或有 ${A.fast} 题在 5 秒内就作答，可能有猜测成分。结果仅供参考，可隔几天再测一次。</p>`:""}
+ <p class="mut">说明：每个单元只有 4 题，这是“初步筛查”，不是正式评定。选错 = 可能有误解；不知道 = 知识空白。</p>
+
+ <h3>各单元掌握情况</h3>
+ ${DOM.map((d,i)=>{const x=A.doms[i],pp=x.r/x.n,l=lv(pp);return `<div class="dom"><div class="h"><span>${d.e} ${d.n.zh}</span><span>${x.r}/${x.n} ${lvIcon[l]}</span></div><div class="track"><i class="${l}" style="width:${Math.max(pp*100,4)}%"></i></div><div class="mut">选错 ${x.w}　不知道 ${x.k}　— ${ADV[i][l==="g"?"g":l]}</div></div>`}).join("")}
+
+ <h3>对网课的准备度</h3>
+ <table><tr><th>课程</th><th>准备度</th><th>依据</th></tr>
+ ${ready(d1,"第 1 天：质点与参考系","运动与参考系单元")}
+ ${ready(d2,"第 2 天：时间与位移","数学工具＋单位＋路程位移（12 题）")}
+ ${ready(d3,"后续：速度、加速度","数学工具＋单位＋速度与图像（12 题）")}</table>
+
+ ${order.length?`<h3>建议补习顺序</h3><ol>${order.map(x=>`<li>${DOM[x.i].e} ${DOM[x.i].n.zh}（${A.doms[x.i].r}/4）</li>`).join("")}</ol>`:`<p>🎉 各单元都达到“掌握”，可以按计划继续网课。</p>`}
+
+ ${wrongC.length?`<h3>有误解的知识点（选错）</h3><table><tr><th>知识点</th><th>表现</th><th>题号</th><th>建议</th></tr>${wrongC.map(([c,v])=>`<tr><td><b>${MIS[c][0]}</b></td><td>${MIS[c][1]}</td><td>Q${v.w.join(", Q")}</td><td>${MIS[c][2]}</td></tr>`).join("")}</table>`:""}
+ ${idkC.length?`<h3>知识空白（选“不知道”）</h3><table><tr><th>知识点</th><th>题号</th><th>建议</th></tr>${idkC.map(([c,v])=>`<tr><td><b>${MIS[c][0]}</b></td><td>Q${v.k.join(", Q")}</td><td>${MIS[c][2]}</td></tr>`).join("")}</table>`:""}
+
+ <h3>语言因素</h3>
+ <p class="mut">答题时所用语言的正确率（不含“不知道”）：印尼语 ${acc("id")}，英语 ${acc("en")}，中文 ${acc("zh")}。如果印尼语/英语明显高于中文，说明概念已经有基础，困难主要在中文读题，课程可以继续用图文＋印尼语对照。如果各语言都低，则是概念本身需要补。</p>
+ </section>
+
+ <section class="card noprint"><h3>📤 复制结果（可发给 Claude 继续制定学习计划）</h3>
+ <textarea id="rt" readonly>${reportText(A)}</textarea>
+ <div class="nav" style="padding-bottom:0"><button id="cp">📋 复制</button><button id="pr">🖨️ 打印 / 存 PDF</button></div></section>
+
+ <section class="card"><h3>🔍 逐题回顾 <span class="mut">（右上角可切换语言）</span></h3>
+ ${Qs.map((q,i)=>{const a=st.ans[i]||{c:-2};const ok=a.c===q.a;const mine=a.c===-1?"🤷 "+t(UI.idk):a.c>=0?"ABCD"[a.c]+". "+t(opt(q,a.c)):"—";
+ return `<details><summary>${ok?"✅":a.c===-1?"🤷":"❌"} ${i+1}. ${DOM[q.d].e} ${t(q.q)}</summary><div>${q.svg||""}<p>${t(UI.yours)}: <span class="${ok?"ok":"no"}">${mine}</span><br>${t(UI.right)}: <span class="ok">${"ABCD"[q.a]}. ${t(opt(q,q.a))}</span></p><p>💡 ${t(q.ex)}</p></div></details>`}).join("")}
+ </section>
+ <div class="nav noprint"><button id="again">${t(UI.restart)}</button><span></span></div>`;
+ scrollTo(0,0);
+}
+
+function render(){
+ document.documentElement.lang=st.lang==="zh"?"zh-CN":st.lang;
+ document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===st.lang));
+ if(st.cur<0)intro();else if(st.cur>=N)result();else question();
+}
+
+/* ---------- 事件 ---------- */
+function speak(txt){
+ if(!window.speechSynthesis){alert("🔇");return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang={id:"id-ID",en:"en-US",zh:"zh-CN"}[st.lang];u.rate=.85;speechSynthesis.speak(u);
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.lang){
+  const keepY=scrollY;st.lang=b.dataset.lang;save();
+  if(st.cur>=0&&st.cur<N){const box=document.querySelector(".opts");render()}else render();
+  scrollTo(0,st.cur>=N?keepY:0);return}
+ if(b.dataset.say!==undefined){const q=Qs[+b.dataset.say];speak(t(q.q)+". "+q.o.map((_,n)=>"ABCD"[n]+". "+t(opt(q,n))).join(". "));return}
+ if(b.parentElement.classList.contains("opts")){
+  const i=st.cur,n=+b.dataset.n;
+  if(!st.ans[i]&&st.tm[i]===undefined)st.tm[i]=Math.min(180000,Date.now()-qStart);
+  st.ans[i]={c:n,l:st.lang};save();
+  b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("pick",x===b));
+  $("#nx").disabled=false;return}
+ if(b.id==="go"){st.name=$("#nm").value.trim();if(st.done){st={name:st.name,lang:st.lang,cur:0,ans:{},tm:{},done:false}}
+  else if(st.cur<0){const first=Qs.findIndex((_,i)=>!st.ans[i]);st.cur=first<0?0:first}
+  save();render();return}
+ if(b.id==="nx"){if(st.cur===N-1){st.done=true}st.cur++;save();render();return}
+ if(b.id==="back"){st.cur--;save();render();return}
+ if(b.id==="cp"){const ta=$("#rt");ta.select();let ok=false;
+  try{if(navigator.clipboard){navigator.clipboard.writeText(ta.value);ok=true}}catch(e){}
+  if(!ok){try{ok=document.execCommand("copy")}catch(e){}}
+  b.textContent=ok?"✔ 已复制":"请手动复制上面的文字";return}
+ if(b.id==="pr"){document.querySelectorAll("details").forEach(d=>d.open=true);print();return}
+ if(b.id==="again"){if(confirm("确定要清除答案，重新开始吗？")){st={name:st.name,lang:st.lang,cur:-1,ans:{},tm:{},done:false};save();render()}return}
+});
+render();
+</script>
+</body>
+</html>
